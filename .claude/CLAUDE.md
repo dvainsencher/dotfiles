@@ -50,6 +50,21 @@ feature branch commit so it merges with the work.
 consuming the window; check `/usage` periodically to track spend. Cheapest way to
 catch bloat early instead of after the session has already ballooned.
 
+## Orchestration (Orca workers)
+
+**Coordinator**: stay thin. Start one worker per issue with `--spec-file` pointing at the
+issue id and `~/.claude/orchestration/worker-brief.md`; don't re-paste the cycle. Workers
+run the whole workflow (claim, TDD, `/publish` with review, `done`) and return a short
+report; the coordinator doesn't read diffs, publish or review for them. Serialize merges:
+workers stop at "PR open, CI green, review resolved" and merge only when the coordinator
+says so, in an order that minimizes conflicts (issues touching the same files run
+sequentially via task dependencies). Pick the model per issue: Sonnet by default; Opus for
+fiscal rules, deep architecture or multi-file redesigns. Run `roadmap-commit` once at the
+end. Relay worker questions to the user when the spec doesn't answer them.
+
+**Worker** (your prompt has Task and Dispatch IDs): first read and follow
+`~/.claude/orchestration/worker-brief.md`. Never remove a worktree or delete a branch.
+
 ## Sprint Workflow
 
 **Scrummy-managed projects:** use `scrummy show` to read backlog/sprint state and the

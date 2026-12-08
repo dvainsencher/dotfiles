@@ -245,18 +245,25 @@ easy-nf's #375-377 (merged with zero human review — see
 ## Step 8 — Sync main
 
 **If Step 5.7 found a parallel-issue worktree**: don't check out `main` here —
-it can't succeed, and this worktree is only useful while its own branch is
-unmerged. Now that the PR is merged, clean it up automatically using
+it can't succeed. Now that the PR is merged, sync the primary checkout using
 `git -C <primary-path>` (never `cd` — leaves this shell's cwd alone), where
 `<primary-path>` is the `main` worktree's path from Step 5.7's `git worktree list`
-output and `<this-worktree-path>` is the current directory:
+output:
 ```
 git -C <primary-path> pull --ff-only
+```
+`pull --ff-only` makes the primary checkout pick up the merge commit.
+
+**Never remove the worktree or delete its local branch on your own.** Worktrees
+may be managed by an external tool (e.g. Orca) whose sessions hang off them, so
+removing one silently makes the user lose control of those sessions. Report the
+new commit (`git -C <primary-path> log -1 --oneline`), then **ask the user
+whether to clean up this worktree** (use `AskUserQuestion`). Only on an explicit
+yes, run:
+```
 git -C <primary-path> worktree remove --force <this-worktree-path>
 git -C <primary-path> branch -D <branch-name>
 ```
-- `pull --ff-only` first, so the primary checkout picks up the merge commit
-  before anything else touches it.
 - `--force` on `worktree remove` is expected and safe: the only "dirty" state a
   parallel-issue worktree normally carries is CLAUDE.md's symlinked `venv`/
   `node_modules`, not real uncommitted work (Step 2 already gated on that). If
@@ -265,10 +272,7 @@ git -C <primary-path> branch -D <branch-name>
 - `-D` (not `-d`) is required: a squash-merge commit isn't a descendant of the
   local branch tip, so git can't detect it as "merged" via ancestry even though
   GitHub fully absorbed its content.
-
-Report the new commit (`git -C <primary-path> log -1 --oneline`) and tell the
-user this worktree directory is gone — further work on this issue needs a new
-worktree or the primary checkout.
+- On "no", leave both in place and say so; the user removes it later.
 
 **Otherwise** (normal single-checkout repo):
 ```
