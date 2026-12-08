@@ -61,6 +61,7 @@ link "$DOTFILES_DIR/.claude/hooks"                 "$HOME/.claude/hooks"
 link "$DOTFILES_DIR/.claude/agents"                "$HOME/.claude/agents"
 link "$DOTFILES_DIR/.claude/RTK.md"               "$HOME/.claude/RTK.md"
 link "$DOTFILES_DIR/.claude/styles"                "$HOME/.claude/styles"
+link "$DOTFILES_DIR/.claude/orchestration"         "$HOME/.claude/orchestration"
 
 echo "==> Linking bin scripts..."
 if [[ "$DRY_RUN" == true ]]; then
